@@ -1,0 +1,5 @@
+hajimu_html dynamically links the system libxml2 (MIT license).
+Project: https://gitlab.gnome.org/GNOME/libxml2
+License and copyright notice: https://gitlab.gnome.org/GNOME/libxml2/-/blob/master/Copyright
+No copy of libxml2 or its source code is distributed in this package.
+The supplied Hajimu SDK and package code are covered by LICENSE.

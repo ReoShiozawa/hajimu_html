@@ -1,0 +1,6 @@
+取り込む "hajimu_html" として P
+変数 doc = P["解析"]("<main><a href='/docs'>はじむ</a></main>")
+変数 link = P["先頭"](doc,"main > a[href]")
+表示(P["テキスト"](link))
+表示(P["属性"](link,"href"))
+P["閉じる"](doc)
