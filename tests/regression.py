@@ -5,14 +5,14 @@ import tempfile
 
 binary = Path(sys.argv[1]).resolve()
 root = Path(__file__).resolve().parents[1]
-plugin = root / "hajimu_html.hjp"
+plugin = (root / "hajimu_html.hjp").as_posix()
 
 
 def run(code, expected):
-    with tempfile.TemporaryDirectory(dir=root) as tmp:
+    with tempfile.TemporaryDirectory(dir=root, prefix="html test ") as tmp:
         script = Path(tmp) / "run.jp"
         script.write_text(f'取り込む "{plugin}" として P\n' + code, encoding="utf-8")
-        r = subprocess.run([binary, script], cwd=tmp, capture_output=True,
+        r = subprocess.run([binary.as_posix(), script.as_posix()], cwd=tmp, capture_output=True,
                            encoding="utf-8", timeout=30, env=None)
         lines = r.stdout.splitlines()
         assert not r.returncode and len(lines) == len(expected), (r, expected)
@@ -20,6 +20,12 @@ def run(code, expected):
             assert (bool(actual) if wanted is None else actual == wanted), (i, actual, wanted, r)
 
 example = (root / "examples/quickstart.jp").read_text(encoding="utf-8")
+run('''
+変数 d = P["parse"]("<div><span></span><a href='測定 資料/試料.html'>資料</a></div>")
+表示(P["内部HTML"](P["first"](d,"span")))
+表示(P["attr"](P["先頭"](d,"a"),"href"))
+表示(P["close"](d))
+''', ["", "測定 資料/試料.html", "真"])
 run(example.split("\n", 1)[1], ["はじむ", "/docs"])
 run('''
 変数 d = P["解析"]("<ul id='items'><li class='a b'>一 &amp; 二<li data-x='en-US'>三<b>!</b><li class='a'></ul>")

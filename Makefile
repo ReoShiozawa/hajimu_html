@@ -1,11 +1,23 @@
 HAJIMU ?= ../../../jp/nihongo
 CXXFLAGS ?= -O2 -Wall -Wextra -std=c++17
 TARGET := hajimu_html.hjp
+PYTHON ?= python3
+PKG_CONFIG ?= pkg-config
+UNAME_S := $(shell uname -s)
+ifeq ($(UNAME_S),Darwin)
 LDLIBS += -lxml2
 XML_INCLUDE ?= $(shell xcrun --show-sdk-path)/usr/include/libxml2
+DEP_CFLAGS := -isystem "$(XML_INCLUDE)"
+else
+DEP_CFLAGS := $(shell $(PKG_CONFIG) --cflags libxml-2.0)
+LDLIBS += $(shell $(PKG_CONFIG) --libs libxml-2.0)
+endif
+ifeq ($(filter MSYS% MINGW% UCRT%,$(UNAME_S)),)
+PICFLAGS := -fPIC
+endif
 .PHONY: all test
 all: $(TARGET)
 $(TARGET): plugin.cpp $(wildcard *.hpp *.h) Makefile
-	$(CXX) $(CXXFLAGS) -I. -isystem "$(XML_INCLUDE)" -fPIC -shared plugin.cpp $(LDLIBS) -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -I. $(DEP_CFLAGS) $(PICFLAGS) -shared $(LDFLAGS) plugin.cpp $(LDLIBS) -o $@
 test: all
-	python3 tests/regression.py "$(HAJIMU)"
+	$(PYTHON) tests/regression.py "$(HAJIMU)"

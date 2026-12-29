@@ -1,9 +1,13 @@
 #include "common.hpp"
 #include <libxml/HTMLparser.h>
 #include <libxml/HTMLtree.h>
+#include <libxml/parser.h>
+#include <libxml/xmlmemory.h>
+#include <libxml/xmlstring.h>
 #include <libxml/uri.h>
 #include <functional>
 #include <charconv>
+#include <tuple>
 
 using Node = xmlNodePtr;
 static string lower(string s){
@@ -210,7 +214,8 @@ template<bool inner> static Value dump(int,Args a){
     check(bool(buf),"バッファ不足");
     for(auto c=inner?n->children:n;c;c=inner?c->next:nullptr)
         check(htmlNodeDump(buf.get(),n->doc,c)>=0,"HTML出力失敗");
-    return textValue((const char*)xmlBufferContent(buf.get()));
+    auto data=xmlBufferContent(buf.get());
+    return textValue(data?reinterpret_cast<const char*>(data):"");
 }
 static Value resolve(int,Args a){
     auto p=xmlBuildURI(BAD_CAST str(a[1]).c_str(),BAD_CAST str(a[0]).c_str());

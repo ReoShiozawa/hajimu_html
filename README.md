@@ -2,7 +2,7 @@
 
 ## 公式パッケージの導入
 
-v0.1.0 は macOS arm64 向けです。はじむ v1.6.0 で検証しています。
+v0.1.1 の対象は macOS arm64、Linux x64（Ubuntu 24.04）、Windows x64（MSYS2 UCRT64）です。はじむ v1.6.0 を使用します。
 新しいプロジェクトでは最初に `nihongo pkg init` を実行します。
 
 ```sh
@@ -12,9 +12,21 @@ nihongo pkg add hajimu_html
 はじむからは `取り込む "hajimu_html" として P` で使用できます。
 以下のビルド手順はソースから開発する場合のものです。
 
-はじむ v1.6.0 用のHTML解析・CSS要素検索プラグイン。
-macOS SDK の libxml2 と C++17 を使用します。実行時は Python 不要。
-テストのみ Python 3 標準ライブラリを使います。
+## ソースビルドの依存関係
+
+HTML解析・CSS要素検索は C++17、make、libxml2 を使用します。実行時は Python 不要です。
+
+- macOS: Xcode Command Line Tools のコンパイラとSDKの libxml2。
+- Ubuntu 24.04 x64: `g++ make pkg-config libxml2-dev`。実行時は `libxml2`、試験は `python3`。
+- Windows x64: MSYS2 UCRT64 シェルで `make`、`mingw-w64-ucrt-x86_64-gcc`、
+  `mingw-w64-ucrt-x86_64-pkgconf`、`mingw-w64-ucrt-x86_64-libxml2`。
+  試験には `mingw-w64-ucrt-x86_64-python` を使います。
+
+Linux と UCRT64 は `pkg-config libxml-2.0` を使用します。Windows では
+libxml2 とその依存DLLを読み込めるように、UCRT64 の bin を PATH に含めます。
+試験例: `make test PYTHON=python3 HAJIMU=C:/tools/hajimu.exe`。
+Python は UCRT64 のネイティブ版（`os.name == "nt"`）を使用します。
+解析対象はファイル名ではなくUTF-8のHTML文字列です。属性値はOSのパスに変換しません。
 
 ```sh
 make
