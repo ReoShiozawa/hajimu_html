@@ -1,0 +1,20 @@
+取り込む "hajimu_html" として P
+変数 source = "<main><table><thead><tr><th rowspan='2'>地点</th><th colspan='2'>気温</th></tr>"
+source = source + "<tr><th>最高</th><th>最低</th></tr></thead><tbody>"
+source = source + "<tr><th>東</th><td>26</td><td>18</td></tr><tr><th>西</th><td>28</td></tr>"
+source = source + "</tbody><tfoot><tr><td colspan='3'>参考値</td></tr></tfoot></table>"
+source = source + "<ul><li data-id='E'>東の観測所</li><li>西の観測所</li></ul>"
+source = source + "<dl><dt>単位</dt><dd>度</dd><dt>測定時刻</dt><dd>朝</dd><dd>夕</dd></dl></main>"
+変数 doc = P["解析"](source)
+もし is_null(doc) なら
+    表示(P["エラー"]())
+それ以外
+    変数 t = P["先頭"](doc,"table")
+    表示(P["表見出し"](t))
+    表示(P["表レコード"](t))
+    表示(P["表列"](t,"気温 / 最低"))
+    表示(P["テキスト列"](doc,"ul > li"))
+    表示(P["属性列"](doc,"ul > li","data-id"))
+    表示(P["定義一覧"](P["先頭"](doc,"dl")))
+    P["閉じる"](doc)
+終わり

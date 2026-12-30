@@ -1,0 +1,21 @@
+取り込む "hajimu_html" として P
+変数 page = "https://example.invalid/course/pages/index.html"
+変数 source = "<html lang='ja'><head><base href='../'><title>理科資料室</title>"
+source = source + "<meta name='description' content='授業用の資料'><link rel='stylesheet' href='book.css'></head>"
+source = source + "<body><a href='files/01.pdf'>第1回</a><img src='cover.png' alt='表紙'>"
+source = source + "<form action='search'><input name='q' value='光'>"
+source = source + "<select name='grade'><option>1</option><option selected>2</option></select>"
+source = source + "<input type='checkbox' name='pdf' checked></form></body></html>"
+変数 doc = P["解析"](source)
+もし is_null(doc) なら
+    表示(P["エラー"]())
+それ以外
+    表示(P["メタ情報"](doc))
+    表示(P["基準URL"](doc,page))
+    表示(P["ページリンク"](doc,page))
+    表示(P["リソース一覧"](doc,page))
+    変数 search = P["先頭"](doc,"form")
+    表示(P["フォーム送信先"](search,page))
+    表示(P["フォーム項目"](search))
+    P["閉じる"](doc)
+終わり
