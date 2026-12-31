@@ -209,5 +209,24 @@ HTML文字列を内蔵しており、外部との通信はありません。例�
   `:nth-child(2n + 1)` は有効ですが、数値の途中などの空白は構文エラーです。
 
 ブラウザのHTML5構文解析とは異なり、壊れたHTMLの復元はlibxml2依存です。
-JavaScriptの実行、描画、サニタイズ、CSSの動的状態・疑似要素・名前空間・
+解析・抽出APIはJavaScriptの実行、描画、汎用サニタイズ、CSSの動的状態・疑似要素・名前空間・
 完全なエスケープ構文には対応しません。外部リソース取得は行いません。
+
+## 帳票向けの限定マークアップ
+
+HTMLを解析・抽出するだけでは、入力されたマークアップを表示しても安全とは限りません。帳票で使える狭い範囲だけを再生成する以下のAPIを提供します。
+
+| API | 契約 |
+|---|---|
+| HTMLエスケープ / escape_html(text) | HTMLの本文・引用符付き属性用に `& < > " '` を変換。JavaScript、CSS、URL用のエンコードではない |
+| 帳票HTML / report_html(markup) | テキスト、段落、見出し、強調、リスト、表などを新規構築。属性は全除去。未知の要素は子ごと除去。リンク/画像/フォーム/SVG/スクリプト等は対象外 |
+| 帳票SVG / report_svg(markup) | SVG名前空間の限定図形と文字だけを新規構築。未対応ノード・属性・値があれば文書全体をnullで拒否 |
+
+SVGはsvg/g/line/rect/circle/ellipse/polyline/polygon/path/text/title/descのみ。座標・寸法等は絶対値100万以下の数値、色は#RGB/#RRGGBB/none/black/whiteに限定。パスの長さ・数値個数にも上限を設けています。外部参照、イベント、style、DTD、名前空間付き属性、foreignObject、アニメーション等は受け付けません。入力は1MiB以内、出力は6MiBまで。完全なブラウザ用汎用サニタイザー、CSSや描画結果・精度の検証ではなく、限定書式の帳票向けです。帳票ページの本文には別途適切なCSPを設定し、既存の解析結果をそのままinnerHTMLへ挿入しないでください。
+
+```jp
+取り込む "hajimu_html" として H
+表示(H["HTMLエスケープ"]("測定値 < 10"))
+表示(H["帳票HTML"]("<p>測定値<strong>9.5</strong></p>"))
+表示(H["帳票SVG"]("<svg xmlns='http://www.w3.org/2000/svg'><rect width='50' height='12' fill='#abc'/></svg>"))
+```

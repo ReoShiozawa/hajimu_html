@@ -399,3 +399,21 @@ for invalid in ("<dd>x</dd>", "<dt>x</dt>", "<div><dt>x</dt></div><div><dd>y</dd
 表示(P["close"](d))
 ''', ["null", None, "真"])
 print("PASS HTML limits, tables, header records, CSS columns, definitions, links, metadata, resources, forms, clean text, CSS and handle lifetime")
+
+
+# Report markup is rebuilt, not returned as untrusted original HTML/XML.
+import json
+def arg(s):return json.dumps(s,ensure_ascii=False)
+def markup_call(name,content,wanted):
+    run(f'表示(P["{name}"]({arg(content)}))', [wanted])
+markup_call("HTMLエスケープ", "<資料> & \"'","&lt;資料&gt; &amp; &quot;&#39;")
+markup_call("report_html", "<table class='x'><tr><td>資料 &amp; &lt;値&gt;</td></tr></table><script>discard</script>",
+            "<table><tr><td>資料 &amp; &lt;値&gt;</td></tr></table>")
+markup_call("report_html", "<p data-note='omit'>説明<strong>強調</strong></p><img src='missing.png'>",
+            "<p>説明<strong>強調</strong></p>")
+svg='<svg xmlns="http://www.w3.org/2000/svg"><rect width="30" height="12" fill="#abc"/><text x="4">資料 &amp; 値</text></svg>'
+markup_call("帳票SVG",svg,'<svg xmlns="http://www.w3.org/2000/svg"><rect width="30" height="12" fill="#abc"></rect><text x="4">資料 &amp; 値</text></svg>')
+for fragment in ['<image href="test.png"/>','<rect style="fill:red"/>','<rect fill="url(#paint)"/>',
+                 '<a href="#link"/>','<path d="M 1e999 0"/>','<foreignObject/>']:
+    markup_call("report_svg",'<svg xmlns="http://www.w3.org/2000/svg">'+fragment+'</svg>',"null")
+print("PASS safe report markup")

@@ -722,7 +722,12 @@ static Value formFields(int,Args a){
     return fields.out.result();
 }
 #define QUERY(f,s) query<f,s>
+#include "safe_markup.hpp"
+
 PLUGIN("hajimu_html",
+    API("HTMLエスケープ","escape_html",safe_markup::escapeText,1),
+    API("帳票HTML","report_html",safe_markup::html,1),
+    API("帳票SVG","report_svg",safe_markup::svg,1),
     API("解析","parse",parse,1), API("閉じる","close",release,1),
     API("制限付き解析","parse_limited",parse,4), API("整形テキスト","clean_text",cleanText,1),
     API("表データ","table_rows",extractTable<true>,1), API("表セル","table_cells",extractTable<false>,1),
