@@ -21,3 +21,7 @@ $(TARGET): plugin.cpp $(wildcard *.hpp *.h) Makefile
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -I. $(DEP_CFLAGS) $(PICFLAGS) -shared $(LDFLAGS) plugin.cpp $(LDLIBS) -o $@
 test: all
 	$(PYTHON) tests/regression.py "$(HAJIMU)"
+
+.PHONY: test-strict-report
+test-strict-report: all
+	$(PYTHON) tests/strict_report.py "$(HAJIMU)" $(if $(and $(HAJIMU_BROWSER),$(CHROMEDRIVER)),"$(HAJIMU_BROWSER)" "$(CHROMEDRIVER)")
