@@ -726,6 +726,9 @@ static Value formFields(int,Args a){
 
 PLUGIN("hajimu_html",
     API("HTMLエスケープ","escape_html",safe_markup::escapeText,1),
+    API("帳票文字","escape_report_text",safe_markup::literalText,1),
+    API("厳密帳票HTML","report_html_strict",safe_markup::strictHtml,1),
+    API("帳票表","report_table",safe_markup::reportTable,2),
     API("帳票HTML","report_html",safe_markup::html,1),
     API("帳票SVG","report_svg",safe_markup::svg,1),
     API("解析","parse",parse,1), API("閉じる","close",release,1),

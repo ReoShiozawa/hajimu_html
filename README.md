@@ -230,3 +230,29 @@ SVGはsvg/g/line/rect/circle/ellipse/polyline/polygon/path/text/title/descのみ
 表示(H["帳票HTML"]("<p>測定値<strong>9.5</strong></p>"))
 表示(H["帳票SVG"]("<svg xmlns='http://www.w3.org/2000/svg'><rect width='50' height='12' fill='#abc'/></svg>"))
 ```
+
+### 不正な書式を文書ごと拒否し、文字をそのまま表示する場合
+
+| 日本語 / English | 動作 |
+|---|---|
+| 帳票文字 / escape_report_text(原文) | 文字データだけを安全にエスケープ。XML 1.0で使えない制御文字・不正UTF-8は拒否 |
+| 厳密帳票HTML / report_html_strict(断片) | 許可タグだけの厳密なXML風HTML断片。未知タグ・属性・名前空間・DTD・PIや構文不正があれば全体をnull |
+| 帳票表 / report_table(見出し配列, 行配列) | 行幅を検査し、各セルを文字データとして扱う安全な固定HTML表を作成 |
+
+帳票文字は元の表示文字を復元できるよう、CRを `&#13;` にします。改行・日本語・
+絵文字・結合文字・引用符・空白を含むセルもマークアップとして解釈しません。
+表の見出しと値は文字列（セルのみnullは空文字扱い）、最大128列・4096行・50000セル、
+入力文字列合計1MiB・出力6MiB。未知の型・行幅超過は部分結果を返しません。
+
+厳密帳票HTMLはHTMLのエラー回復を利用せずXML断片として解析して再構築します。
+`<br/>`・`<hr/>` のようなXML表記、名前付き実体はXML既定のもののみ。
+属性・未知タグは無害そうでも拒否します。従来の `report_html`（未知部分を除去）も維持します。
+XMLの通常の改行正規化やHTML DOMの入れ子修復は残り得るため、単なる原文データの表示には
+`report_table`・`escape_report_text` を使用してください。
+一般的なHTMLサニタイザー・SVG描画精度の保証ではありません。
+帳票SVGのテキスト再出力もCRの文字参照を維持します。
+帳票は適切なCSPを持つ固定のローカルページに表示してください。
+
+`make test-strict-report HAJIMU=...` は標準の原文・構造拒否試験。さらに
+`HAJIMU_BROWSER` と `CHROMEDRIVER` を指定すると、実ローカルChromeの固定CSPで
+HTML表・厳密HTML・SVGそれぞれのDOM本文が完全一致するか確認できます。
